@@ -1,0 +1,7 @@
+{
+  "name": "mihenk",
+  "owner": { "name": "Can-5" },
+  "plugins": [
+    { "name": "mihenk", "source": "./", "description": "Second check and security test of finished programs" }
+  ]
+}

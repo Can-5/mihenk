@@ -1,0 +1,8 @@
+{
+  "name": "mihenk",
+  "version": "0.1.0",
+  "description": "Checks every finished program a second time, in another way, and tests its security",
+  "author": { "name": "Can-5" },
+  "repository": "https://github.com/Can-5/mihenk",
+  "license": "MIT"
+}
