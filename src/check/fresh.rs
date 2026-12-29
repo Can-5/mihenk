@@ -46,9 +46,13 @@ pub fn check(p: &Project) -> Checked {
             .run(&inside.join(folder), line, MOST)
     };
 
-    let (mut done, mut found) = (Vec::new(), Vec::new());
+    let (mut done, mut found, mut missing) = (Vec::new(), Vec::new(), Vec::new());
     let mut step = |name: String, folder: &Path, line: &[&str], again: bool| -> Result<()> {
         let first = run(folder, line)?;
+        if first.never_began() {
+            missing.push(name);
+            return Ok(());
+        }
         if let Some(f) = judge(&name, &first) {
             found.push(f);
         } else if again {
@@ -99,10 +103,18 @@ pub fn check(p: &Project) -> Checked {
     if python {
         step("python tests".into(), Path::new(""), &["python3", "-m", "pytest", "-q"], true)?;
     }
+    if done.is_empty() && !missing.is_empty() {
+        return skipped(format!("no such program in the sandbox for: {}", missing.join(", ")));
+    }
     if done.is_empty() {
         return skipped("found nothing here that it knows how to build or test");
     }
-    ran(format!("clean copy without network: {}", done.join(", ")), found)
+    let left = if missing.is_empty() {
+        String::new()
+    } else {
+        format!("; NOT RUN, program missing: {}", missing.join(", "))
+    };
+    ran(format!("clean copy without network: {}{left}", done.join(", ")), found)
 }
 
 fn judge(name: &str, r: &Ran) -> Option<Finding> {
@@ -133,4 +145,17 @@ fn cache(p: &Project) -> Result<PathBuf> {
         }
     }
     Ok(own)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_tool_is_not_a_fault_of_the_project() {
+        let r = Shut::new().unwrap().run(Path::new("/tmp"), ["no-such-program-here"], MOST).unwrap();
+        assert!(r.never_began(), "{}", r.output);
+        let r = Shut::new().unwrap().run(Path::new("/tmp"), ["false"], MOST).unwrap();
+        assert!(!r.never_began() && judge("x", &r).is_some());
+    }
 }

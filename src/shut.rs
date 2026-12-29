@@ -9,12 +9,14 @@ use std::process::{Command, ExitStatus, Stdio};
 use std::time::{Duration, Instant};
 
 /// Tools under the home folder that builds need. `~/.cargo` itself stays out: it may hold a token.
-const TOOLS: [&str; 8] = [
+const TOOLS: [&str; 9] = [
     ".cargo/bin",
     ".cargo/registry",
     ".cargo/git",
     ".rustup",
     ".local/bin",
+    // Programs installed with npm are only linked from .local/bin.
+    ".local/lib/node_modules",
     ".local/opt",
     ".local/share/uv",
     ".local/share/pnpm",
@@ -120,6 +122,13 @@ impl Shut {
         let mut bytes = Vec::new();
         out.read_to_end(&mut bytes)?;
         Ok(Ran { status, output: String::from_utf8_lossy(&bytes).into_owned() })
+    }
+}
+
+impl Ran {
+    /// Whether the program was not there at all, which says nothing about the project.
+    pub fn never_began(&self) -> bool {
+        self.output.lines().any(|l| l.starts_with("bwrap: execvp "))
     }
 }
 

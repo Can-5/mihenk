@@ -1,6 +1,6 @@
 [package]
 name = "mihenk"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 description = "Checks a finished program again, in another way, and tests its security"
